@@ -9,7 +9,6 @@ const SYMBOLS = {
 };
 const CRYPTO = { BTCINR:"BTCUSDT", ETHINR:"ETHUSDT", SOLINR:"SOLUSDT", XRPINR:"XRPUSDT" };
 const FX = { USDINR:["USD","INR"], EURINR:["EUR","INR"], GBPINR:["GBP","INR"], JPYINR:["JPY","INR"] };
-const json = (statusCode, body) => ({ statusCode, headers:{ "Content-Type":"application/json; charset=utf-8", "Cache-Control":"s-maxage=20, stale-while-revalidate=40", "Access-Control-Allow-Origin":"*" }, body:JSON.stringify(body) });
 async function get(url) {
   const r=await fetch(url,{headers:{"User-Agent":"Mozilla/5.0 TradingAI-Paper/1.0","Accept":"application/json"}});
   if(!r.ok) throw new Error("Upstream returned HTTP "+r.status);
@@ -29,7 +28,21 @@ async function yahoo(symbol) {
   return {price:p,previousClose:Number(meta?.chartPreviousClose ?? meta?.previousClose ?? p),currency:meta?.currency || "USD",timestamp:Number(meta?.regularMarketTime || Date.now()/1000)*1000};
 }
 module.exports = async (req,res) => {
-  const market=String(req.query.market||"").toLowerCase(), symbol=String(req.query.symbol||"").toUpperCase();
+  const market=String(req.query.market||"").toLowerCase();
+  const requested=String(req.query.symbol||"").toUpperCase();
+  // Accept both app-friendly names and common Yahoo Finance ticker forms.
+  let symbol=requested;
+  if(market==="stocks" && symbol.endsWith(".NS")) symbol=symbol.slice(0,-3);
+  if(market==="indices") {
+    if(symbol==="^NSEI") symbol="NIFTY";
+    if(symbol==="^NSEBANK") symbol="BANKNIFTY";
+  }
+  if(market==="commodities") {
+    if(symbol==="GC=F") symbol="GOLD";
+    if(symbol==="SI=F") symbol="SILVER";
+    if(symbol==="CL=F") symbol="CRUDE";
+    if(symbol==="NG=F") symbol="NATGAS";
+  }
   try {
     let price, previousClose, timestamp=Date.now(), source, sourceNote, currency="INR";
     if (market==="crypto" && CRYPTO[symbol]) {
@@ -51,11 +64,11 @@ module.exports = async (req,res) => {
       source="Yahoo Finance chart endpoint (unofficial)"+(q.currency==="INR"?"":" + Frankfurter FX reference");
       sourceNote="Indicative quote. Yahoo chart endpoint is unofficial and availability/data delay may vary.";
     } else {
-      return res.status(400).json({error:"Unsupported market/symbol"});
+      return res.status(400).json({error:"Unsupported market/symbol",market,symbol:requested});
     }
     if(!Number.isFinite(price)||price<=0) throw new Error("Invalid market price");
-    return res.status(200).json({market,symbol,price,previousClose,change:price-previousClose,changePct:previousClose?(price-previousClose)/previousClose*100:0,currency,timestamp,source,sourceNote,mode:"external-indicative"});
+    return res.status(200).json({market,symbol:requested,price,previousClose,change:price-previousClose,changePct:previousClose?(price-previousClose)/previousClose*100:0,currency,timestamp,source,sourceNote,mode:"external-indicative"});
   } catch(error) {
-    return res.status(502).json({error:"Market data provider unavailable",detail:error.message,market,symbol});
+    return res.status(502).json({error:"Market data provider unavailable",detail:error.message,market,symbol:requested});
   }
 };
