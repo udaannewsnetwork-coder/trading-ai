@@ -1,37 +1,25 @@
 # Trading AI — Multi-Market Paper Trading MVP
 
-A browser-based practice terminal for five market groups. This version is paper-trading only and uses locally generated illustrative prices.
+A browser-based paper-trading practice terminal across Indian Stocks, NIFTY/BANKNIFTY, Crypto, Forex and Commodities. No broker connection and no real orders.
 
-## Supported market groups
-- **Indian Stocks:** RELIANCE, TCS, INFOSYS, HDFC BANK, ICICI BANK, SBI
-- **Indices:** NIFTY 50, BANK NIFTY
-- **Crypto:** BTC/INR, ETH/INR, SOL/INR, XRP/INR
-- **Forex:** USD/INR, EUR/INR, GBP/INR, EUR/USD
-- **Commodities:** Gold, Silver, Crude Oil, Natural Gas
+## Features
+- ₹100,000 virtual starting balance, paper BUY/SELL positions, P&L, history and kill switch
+- Market groups with a symbol selector and chart
+- Optional external indicative market quotes through a Vercel serverless API route
+- Clear DEMO / EXTERNAL / STALE status and source labels
+- Browser local storage for practice account
 
-## Current features
-- ₹100,000 virtual starting balance
-- Simulated price chart and market watch by market group
-- Paper BUY/SELL positions, fractional practice quantities, position close and trade history
-- Basic cash validation, optional stop-loss/take-profit input validation, and kill switch
-- Browser local storage for the paper account
+## Market-data status
+- Indian stocks and indices: unofficial Yahoo Finance chart endpoint; may be delayed or unavailable.
+- Crypto: Binance public spot market-data endpoint, converted to INR using Frankfurter's daily USD/INR reference rate.
+- Forex: Frankfurter central-bank reference rates (daily, not live executable quotes).
+- Commodities: Yahoo Finance futures quotes converted to INR using daily reference FX rates; not MCX quotes.
+- All external prices are indicative only. When an upstream provider fails, the app labels the feed as stale/demo instead of claiming the price is live.
 
-## Run
-Open `index.html` in a modern browser. No build step or API key is required.
+## Run and deploy
+Open `index.html` for demo mode. To use `/api/market`, deploy the repository on Vercel (serverless function). No API keys are required for this first version. A static host or local file cannot run the Vercel API route.
 
-## Important limitations
-- **No live market data:** prices are generated locally and move randomly. They are not exchange quotes and must not be used for trading decisions.
-- **Not exchange-lot accurate:** quantities are practice units. Futures/options contract specifications, lot sizes, margin, fees, slippage, market sessions and corporate actions are not modelled.
-- **No real trading:** there is no broker integration and no live order route.
-- **No Android screen sharing, camera capture, or background monitoring yet.** These require a native Android app and explicit user permissions; a web page alone cannot silently capture another app's screen.
-- Forex and commodity sample prices are illustrative labels/values, not verified conversion or exchange prices.
-- Data is stored in browser local storage and may be erased by clearing browser data.
+## Not implemented yet
+Native Android screen sharing, camera chart capture and transparent background monitoring are future work. This app has no real trading, broker API, order routing, or exchange-certified feed. Instrument quantities are generic practice units; lot sizes, margin, fees and slippage are not modelled.
 
-## Roadmap
-1. Add reliable, documented data sources per asset class and label live vs delayed vs unavailable status.
-2. Add instrument metadata (currency, exchange, lot size, tick size, trading hours) and more realistic paper fills.
-3. Add charts, indicators, alerts and risk controls.
-4. Build a native Android companion for user-started screen capture, optional camera chart capture, and transparent background monitoring.
-5. Keep real-money execution out of scope until separately requested and designed with strong safeguards.
-
-Educational software only, not investment advice. Trading involves risk. Never enter passwords, API secrets, or broker credentials into this prototype.
+Educational software only, not investment advice. Never enter broker credentials or API secrets into this prototype.
